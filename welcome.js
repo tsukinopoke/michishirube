@@ -1,9 +1,9 @@
 /* はじめての人の画面：保存先（Googleドライブ）→ 生まれた年 → はじめる */
-import { curY } from '../util.js';
-import { M } from '../store.js';
-import { HERO, MARK, ico } from '../ui.js';
-import { CLIENT_ID, syncState } from '../drive.js';
-import { IOS } from '../util.js';
+import { curY } from './util.js';
+import { M } from './store.js';
+import { HERO, MARK, ico } from './ui.js';
+import { CLIENT_ID, syncState } from './drive.js';
+import { IOS } from './util.js';
 
 export function vWelcome() {
   const years = []; for (let y = curY() - 10; y >= curY() - 90; y--) years.push(y);

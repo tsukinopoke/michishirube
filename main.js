@@ -5,13 +5,13 @@ import { S, M, load, persist, saveMeta, onChange, list, get, remove, restore, se
 import { initDrive, onSync, setUI, connect, sync, unlink, hasTok, syncState, snapshot, backupNow, genFiles, readGen, restoreFrom, importMerge, getPreRestore, savePreRestore } from './drive.js';
 import { toast, ask, openSheet, closeSheet, sheetOpen, hydrate, ico, MARK } from './ui.js';
 import { savePhotos, savePhoto } from './photos.js';
-import { sideNav, bottomNav, NAV } from './views/nav.js';
-import { vHome } from './views/home.js';
-import { vIdeal, openForm, saveForm, reopenAs, LABEL } from './views/ideal.js';
-import { vSettings, SYNC_TEXT, SYNC_SHORT, VERSION } from './views/settings.js';
-import { vSoon, vMore } from './views/soon.js';
-import { vWelcome } from './views/welcome.js';
-import { phThumbs, sheetHead } from './views/forms.js';
+import { sideNav, bottomNav, NAV } from './nav.js';
+import { vHome } from './home.js';
+import { vIdeal, openForm, saveForm, reopenAs, LABEL } from './ideal.js';
+import { vSettings, SYNC_TEXT, SYNC_SHORT, VERSION } from './settings.js';
+import { vSoon, vMore } from './soon.js';
+import { vWelcome } from './welcome.js';
+import { phThumbs, sheetHead } from './forms.js';
 
 window.MICHI_VERSION = VERSION;
 const route = () => { const h = (location.hash || '#home').slice(1).split('/'); return { page: h[0] || 'home', sub: h[1] || '' }; };

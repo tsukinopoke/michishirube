@@ -1,11 +1,11 @@
 # みちしるべ 主要操作のまとめテスト（Googleドライブは偽物で再現）
-# 実行：python3 tests/test_main.py   → 最後に「ALL OK」と出ればよし
+# 実行：python3 test_main.py   → 最後に「ALL OK」と出ればよし
 # 必要なもの：Python 3、Playwright（pip install playwright pillow → playwright install chromium）
 import asyncio, json, re, pathlib, tempfile, threading, http.server, socketserver, functools, os, sys
 from PIL import Image
 from playwright.async_api import async_playwright
 
-ROOT = str(pathlib.Path(__file__).resolve().parents[1])
+ROOT = str(pathlib.Path(__file__).resolve().parents[0])
 PH = tempfile.mktemp(suffix='.png'); Image.new('RGB', (900, 600), (183, 172, 206)).save(PH)
 CHROME = os.environ.get('CHROME') or ('/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)
 

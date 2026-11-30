@@ -1,7 +1,7 @@
 /* ホーム：人生全体の現在地（画面設計書 4章） */
-import { esc, curY, fmtDay, yearAtAge, ageAt } from '../util.js';
-import { S, M, list, get } from '../store.js';
-import { ico, phImg, scene, ageScene, HERO } from '../ui.js';
+import { esc, curY, fmtDay, yearAtAge, ageAt } from './util.js';
+import { S, M, list, get } from './store.js';
+import { ico, phImg, scene, ageScene, HERO } from './ui.js';
 import { LABEL } from './ideal.js';
 
 const ageNow = () => { const by = S.profile.birthYear; if (!by) return null; const d = new Date(); let a = d.getFullYear() - by; if (S.profile.birthMonth && d.getMonth() + 1 < S.profile.birthMonth) a--; return a; };

@@ -17,7 +17,7 @@
 ```
 {
   app: "michishirube",
-  v: 1,                    // データの版。形を変えたら上げて、js/model.js の migrate() に引っ越し処理を書く
+  v: 1,                    // データの版。形を変えたら上げて、model.js の migrate() に引っ越し処理を書く
   profile: { name, birthYear, birthMonth, statement（理想の人生のひとこと）, heroPhoto（ホームの写真ID）, c, u },
   visions:   [ 年齢別の理想像 ],
   lifestyle: [ 理想の暮らし・価値観 ],
@@ -67,7 +67,7 @@ SNSの投稿やURLの中身は**自動では取り込みません**（サーバ�
 最初のID：`family` `kids` `career` `money` `home` `learn` `look` `health` `hobby` `social` `mind` `other`（要件 5-1）
 
 ## 同期（合体）の決まり
-- 端末とドライブのデータを、**1件ずつ `u` が新しいほうを残して**合体する（`js/model.js` の `merge()`）
+- 端末とドライブのデータを、**1件ずつ `u` が新しいほうを残して**合体する（`model.js` の `merge()`）
 - `deleted[ID]` の時刻が、その記録の `u` 以上なら消えたものとして扱う
 - 消すときは配列から抜くだけでなく、`deleted` に時刻を書く
 - `profile` は `u` が新しいほうを使う

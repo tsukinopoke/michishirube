@@ -1,8 +1,8 @@
 /* 理想を描く：年齢別の理想像／暮らし・価値観／住まい・インテリア／欲しいもの／保存したもの／イメージボード */
-import { esc, curY, num, safeUrl, hostOf, snsOf, yearAtAge } from '../util.js';
-import { S, list, get, add, update, boardToggle } from '../store.js';
-import { VISION_ASPECTS, LIFE_KINDS, SPACE_KINDS, WISH_KINDS, WISH_ST, CLIP_TYPES, STATES } from '../model.js';
-import { ico, phImg, scene, ageScene, openSheet } from '../ui.js';
+import { esc, curY, num, safeUrl, hostOf, snsOf, yearAtAge } from './util.js';
+import { S, list, get, add, update, boardToggle } from './store.js';
+import { VISION_ASPECTS, LIFE_KINDS, SPACE_KINDS, WISH_KINDS, WISH_ST, CLIP_TYPES, STATES } from './model.js';
+import { ico, phImg, scene, ageScene, openSheet } from './ui.js';
 import { sheetHead, input, area, select, seg, catChips, stateShare, photoField, actions, histNote } from './forms.js';
 
 export const TABS = [

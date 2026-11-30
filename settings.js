@@ -1,11 +1,11 @@
 /* データ管理・設定：Googleドライブ・バックアップ・読み込み・プロフィール・カテゴリー */
-import { esc, curY, fmtFull } from '../util.js';
-import { S, M, list } from '../store.js';
-import { ico } from '../ui.js';
-import { syncState, CLIENT_ID, FOLDER } from '../drive.js';
-import { countAll } from '../model.js';
+import { esc, curY, fmtFull } from './util.js';
+import { S, M, list } from './store.js';
+import { ico } from './ui.js';
+import { syncState, CLIENT_ID, FOLDER } from './drive.js';
+import { countAll } from './model.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const SYNC_SHORT = { off: 'ドライブ未接続', need: 'ログインし直す', busy: '同期中…', ok: '同期済み', err: '同期エラー', wait: '未同期あり' };
 export const SYNC_TEXT = { off: 'Googleドライブにつないでいません', need: 'ログインし直すと同期できます', busy: '同期中…', ok: '同期済み', err: '同期できませんでした', wait: '未同期の変更があります' };
 

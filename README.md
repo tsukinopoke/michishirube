@@ -3,13 +3,13 @@
 年齢ごとの理想像、理想の暮らし、住まいや欲しいもの、気になった写真や言葉を集めて、人生の計画にしていくWebアプリです。
 サーバーを持たないので、何人使っても運営費は0円です。データは「使う人の端末」と「使う人自身のGoogleドライブ」に保存されます。
 
-> **開発を引き継ぐ人・AIへ：まず [docs/HANDOVER.md](docs/HANDOVER.md) を読んでください。** データの形は [docs/DATA.md](docs/DATA.md)、変更の記録は [CHANGELOG.md](CHANGELOG.md)、テストは tests/ にあります。
+> **開発を引き継ぐ人・AIへ：まず [HANDOVER.md](HANDOVER.md) を読んでください。** データの形は [DATA.md](DATA.md)、変更の記録は [CHANGELOG.md](CHANGELOG.md)、テストは test_main.py です。
 
 ## 公開の手順
 
 ### 1. GitHub Pagesに置く
 1. GitHubで新しいリポジトリを作る（名前 `michishirube`、Public）
-2. このフォルダのファイルを全部アップロード（css/ js/ docs/ tests/ のフォルダごと）
+2. このフォルダのファイルを全部アップロード（フォルダはありません。全部同じ場所に置きます）
 3. Settings → Pages → Branch を `main` / `(root)` にして Save
 4. 数分後、`https://tsukinopoke.github.io/michishirube/` で開けるようになる
 

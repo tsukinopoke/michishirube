@@ -1,4 +1,4 @@
-/* データの形・作り方・合体・引っ越し（形の説明は docs/DATA.md） */
+/* データの形・作り方・合体・引っ越し（形の説明は DATA.md） */
 import { uid, now, clone } from './util.js';
 
 export const DATA_V = 1;

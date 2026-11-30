@@ -1,5 +1,5 @@
 /* まだ作っていない画面（どの段階で使えるようになるかを案内する） */
-import { scene, ico } from '../ui.js';
+import { scene, ico } from './ui.js';
 import { NAV } from './nav.js';
 
 const SOON = {

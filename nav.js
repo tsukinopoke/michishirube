@@ -1,6 +1,6 @@
 /* ナビゲーション（画面設計書 5章：PCは左、スマホは下に5つ） */
-import { esc } from '../util.js';
-import { ico, MARK } from '../ui.js';
+import { esc } from './util.js';
+import { ico, MARK } from './ui.js';
 
 export const NAV = [
   { id: 'home', label: 'ホーム', sp: 'ホーム', icon: 'home', tab: true },

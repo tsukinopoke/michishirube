@@ -1,8 +1,8 @@
 /* 入力画面の部品 */
-import { esc } from '../util.js';
-import { ico, phImg } from '../ui.js';
-import { SHARE, STATES } from '../model.js';
-import { list } from '../store.js';
+import { esc } from './util.js';
+import { ico, phImg } from './ui.js';
+import { SHARE, STATES } from './model.js';
+import { list } from './store.js';
 
 export const sheetHead = (title, sub = '') => `<div class="sh-head"><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div><button type="button" class="icon-btn" data-act="closeSheet" aria-label="閉じる">${ico('close')}</button></div>`;
 export const input = (name, label, val = '', o = {}) => `<label class="fld"><span>${esc(label)}${o.opt ? ' <em>なくてもOK</em>' : ''}</span><input name="${name}" type="${o.type || 'text'}" value="${esc(val ?? '')}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} ${o.attrs || ''}></label>`;

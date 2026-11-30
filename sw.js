@@ -1,8 +1,8 @@
 // オフラインでも開けるようにする仕組み（ネット優先。つながらないときは保存しておいた画面を使う）
 // 更新のたびに michi-vN を1つ上げる（上げないと、利用者の画面が古いまま残る）
-const CACHE = 'michi-v1';
-const SHELL = ['./', './index.html', './config.js', './css/app.css', './js/main.js', './js/util.js', './js/db.js', './js/model.js', './js/store.js', './js/drive.js', './js/ui.js', './js/photos.js',
-  './js/views/nav.js', './js/views/home.js', './js/views/ideal.js', './js/views/forms.js', './js/views/settings.js', './js/views/soon.js', './js/views/welcome.js',
+const CACHE = 'michi-v2';
+const SHELL = ['./', './index.html', './config.js', './app.css', './main.js', './util.js', './db.js', './model.js', './store.js', './drive.js', './ui.js', './photos.js',
+  './nav.js', './home.js', './ideal.js', './forms.js', './settings.js', './soon.js', './welcome.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png', './privacy.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => { })); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
