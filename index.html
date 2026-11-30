@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F5F1">
+<meta name="description" content="理想の人生を描いて、いまとの差を整理し、計画にしていく人生設計アプリ。データはあなたのGoogleドライブに保存。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="みちしるべ">
+<meta property="og:title" content="みちしるべ — 人生の計画帳">
+<meta property="og:description" content="年齢ごとの理想像、理想の暮らし、住まい、欲しいもの、気になった写真や言葉を、ひとつの場所に。無料で使えます。">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="みちしるべ">
+<title>みちしるべ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <div class="col">
+    <header class="top-sp"><a class="brand" href="#home" id="spBrand"></a><button type="button" class="top-sync" id="topSync" data-act="syncChip"></button></header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<nav class="bottom" id="bottom" aria-label="メインメニュー"></nav>
+<input type="file" accept="image/*" id="heroInput" hidden>
+<div class="sheet-wrap" id="sheetWrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="ask" id="ask" hidden><div role="alertdialog" aria-modal="true" aria-labelledby="askMsg"><p id="askMsg"></p><div class="ask-r"><button type="button" class="btn" id="askNo">やめる</button><button type="button" class="btn pri" id="askOk">OK</button></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastMsg"></span><button type="button" id="toastBtn" hidden>元に戻す</button></div>
+<noscript>このアプリを使うには JavaScript をオンにしてください。</noscript>
+<script src="config.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

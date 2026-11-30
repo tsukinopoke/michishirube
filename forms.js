@@ -1,0 +1,20 @@
+/* 入力画面の部品 */
+import { esc } from '../util.js';
+import { ico, phImg } from '../ui.js';
+import { SHARE, STATES } from '../model.js';
+import { list } from '../store.js';
+
+export const sheetHead = (title, sub = '') => `<div class="sh-head"><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div><button type="button" class="icon-btn" data-act="closeSheet" aria-label="閉じる">${ico('close')}</button></div>`;
+export const input = (name, label, val = '', o = {}) => `<label class="fld"><span>${esc(label)}${o.opt ? ' <em>なくてもOK</em>' : ''}</span><input name="${name}" type="${o.type || 'text'}" value="${esc(val ?? '')}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} ${o.attrs || ''}></label>`;
+export const area = (name, label, val = '', o = {}) => `<label class="fld"><span>${esc(label)}${o.opt ? ' <em>なくてもOK</em>' : ''}</span><textarea name="${name}" rows="${o.rows || 3}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''}>${esc(val ?? '')}</textarea></label>`;
+export const select = (name, label, opts, val, o = {}) => `<label class="fld"><span>${esc(label)}${o.opt ? ' <em>なくてもOK</em>' : ''}</span><select name="${name}">${o.none ? `<option value="">${esc(o.none)}</option>` : ''}${Object.entries(opts).map(([k, v]) => `<option value="${esc(k)}" ${String(k) === String(val ?? '') ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
+export const seg = (name, label, opts, val) => `<fieldset class="fld segf"><legend>${esc(label)}</legend><div class="segc">${Object.entries(opts).map(([k, v]) => `<label class="segi"><input type="radio" name="${name}" value="${esc(k)}" ${k === val ? 'checked' : ''}><span>${esc(v)}</span></label>`).join('')}</div></fieldset>`;
+export const catChips = (sel = []) => `<fieldset class="fld"><legend>関係する人生カテゴリー <em>なくてもOK</em></legend><div class="chipset">${list('cats').filter(c => !c.hidden).sort((a, b) => a.order - b.order).map(c => `<label class="chk"><input type="checkbox" name="cats" value="${esc(c.id)}" ${sel.includes(c.id) ? 'checked' : ''}><span>${esc(c.name)}</span></label>`).join('')}</div></fieldset>`;
+export const stateShare = (rec, withState = true) => `<div class="g2">${withState ? select('state', '状態', STATES, rec.state) : ''}${select('share', '共有', SHARE, rec.share)}</div><p class="hint">共有は、パートナー機能ができたときに使います。最初はすべて「自分だけ」です。</p>`;
+/* 写真欄：hidden に写真IDの一覧（JSON）を持ち、選んだら main.js が保存して並べ直す */
+export const photoField = (ids = [], label = '写真') => `<div class="fld"><span>${esc(label)} <em>なくてもOK</em></span><input type="hidden" name="photos" value="${esc(JSON.stringify(ids))}"><div class="phs" data-phs>${phThumbs(ids)}</div></div>`;
+export const phThumbs = ids => ids.map(id => `<div class="ph-th">${phImg(id, '')}<button type="button" class="ph-x" data-act="phRemove" data-id="${esc(id)}" aria-label="この写真を外す">${ico('close', 2)}</button></div>`).join('') +
+  `<label class="ph-add">${ico('photo')}<span>写真を選ぶ</span><input type="file" accept="image/*" multiple data-photo-input></label>`;
+export const actions = (rec, col, label = '保存する') => `<div class="sh-actions">${rec && rec.id ? `<button type="button" class="btn ghost danger" data-act="del" data-col="${col}" data-id="${esc(rec.id)}">${ico('trash')}消す</button>` : '<span></span>'}<div><button type="button" class="btn ghost" data-act="closeSheet">やめる</button><button type="submit" class="btn pri">${esc(label)}</button></div></div>`;
+export const histNote = rec => rec && rec.hist && rec.hist.length ? `<details class="hist"><summary>変更の記録（${rec.hist.length}件）</summary><ul>${rec.hist.slice(0, 10).map(h => `<li><time>${new Date(h.at).toLocaleDateString('ja-JP')}</time> ${Object.keys(h.f).map(k => esc(FIELD_NAMES[k] || k)).join('・')} を変更</li>`).join('')}</ul></details>` : '';
+const FIELD_NAMES = { age: '年齢', when: '時期', title: 'タイトル', summary: 'ひとこと', items: '理想の中身', photos: '写真', state: '状態', share: '共有', kind: '種類', text: '本文', cats: 'カテゴリー', name: '名前', parent: '場所', style: '雰囲気', notes: 'メモ', spaceId: '場所', price: '値段', url: 'URL', status: '状態', memo: 'メモ', type: '種類', note: 'メモ', visionId: '理想像', site: 'サイト' };
