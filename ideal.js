@@ -3,11 +3,12 @@ import { esc, curY, num, safeUrl, hostOf, snsOf, yearAtAge } from './util.js';
 import { S, list, get, add, update, boardToggle } from './store.js';
 import { VISION_ASPECTS, LIFE_KINDS, SPACE_KINDS, WISH_KINDS, WISH_ST, CLIP_TYPES, STATES } from './model.js';
 import { ico, phImg, scene, ageScene, openSheet } from './ui.js';
+import { vMuses } from './muses.js';
 import { sheetHead, input, area, select, seg, catChips, stateShare, photoField, actions, histNote } from './forms.js';
 
 export const TABS = [
   ['visions', '年齢別の理想像'], ['life', '暮らし・価値観'], ['spaces', '住まい・インテリア'],
-  ['wishes', '欲しいもの'], ['clips', '保存したもの'], ['board', 'イメージボード']
+  ['wishes', '欲しいもの'], ['muses', '憧れ'], ['clips', '保存したもの'], ['board', 'イメージボード']
 ];
 const COL_OF = { visions: 'visions', life: 'lifestyle', spaces: 'spaces', wishes: 'wishes', clips: 'clips' };
 const catName = id => (get('cats', id) || {}).name || '';
@@ -18,7 +19,7 @@ const thumb = (r, k = 'empty', cls = '') => r.photos && r.photos[0] ? phImg(r.ph
 export function vIdeal(sub) {
   const t = TABS.find(x => x[0] === sub) ? sub : 'visions';
   const tabs = `<nav class="tabs" aria-label="理想を描くの中の切り替え">${TABS.map(([k, n]) => `<a href="#ideal/${k}" class="tab ${k === t ? 'on' : ''}" ${k === t ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
-  const body = { visions: vVisions, life: vLife, spaces: vSpaces, wishes: vWishes, clips: vClips, board: vBoard }[t]();
+  const body = { visions: vVisions, life: vLife, spaces: vSpaces, wishes: vWishes, clips: vClips, muses: vMuses, board: vBoard }[t]();
   return `<div class="page"><header class="phead"><div><div class="kick">Ideal life</div><h1>理想を描く</h1><p>決まっていないことは、決まっていないまま置いておけます。</p></div></header>${tabs}${body}</div>`;
 }
 const addBtn = (col, label) => `<button type="button" class="btn pri" data-act="new" data-col="${col}">${ico('plus', 2)}${label}</button>`;
@@ -202,4 +203,4 @@ export function saveForm(form) {
   if (col === 'clips' && rec) boardToggle('main', rec.id, !!onBoard);
   return null;
 }
-export const LABEL = { visions: '理想像', lifestyle: '暮らし・価値観', spaces: '住まい', wishes: '欲しいもの', clips: '保存したもの' };
+export const LABEL = { visions: '理想像', lifestyle: '暮らし・価値観', spaces: '住まい', wishes: '欲しいもの', clips: '保存したもの', goals: '目標', current: 'いまの自分', skills: '資格・スキル', costs: 'お金の項目', muses: '憧れ', scenarios: 'シナリオ', lifelog: '記録', consults: 'AI相談の記録', talks: '話し合うこと' };

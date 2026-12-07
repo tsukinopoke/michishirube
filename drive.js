@@ -1,7 +1,8 @@
 /* Googleドライブ：ログイン・同期・バックアップ（My100 v4.15.0 の仕組みを、みちしるべ用に移したもの） */
 import { S, M, saveMeta, persist, mergeIn, setSyncHook, replaceAll } from './store.js';
 import { phLocal, phSet, kvSet, kvGet } from './db.js';
-import { photoIds, readImport } from './model.js';
+import { photoIds, readImport, migrate } from './model.js';
+import { detect, settle, addConflicts, baseOf } from './conflicts.js';
 import { uid, today, IOS, INAPP, clone } from './util.js';
 
 const CFG = window.MICHI_CONFIG || {};
@@ -20,6 +21,7 @@ const listeners = new Set();
 export const onSync = fn => listeners.add(fn);
 let ui = { toast: () => { }, ask: async () => true };
 export const setUI = o => { ui = o; };
+let afterSync = null; export const setAfterSync = fn => { afterSync = fn; };   // 同期のあとに、パートナー共有のファイルを更新する
 function setSync(s) { syncState = s; listeners.forEach(f => f(s)); }
 export const hasTok = () => !!tok && Date.now() < tokExp;
 export const isLinked = () => M.linked;
@@ -103,26 +105,36 @@ export async function sync(first) {
   if (syncing) { again = true; return; }
   syncing = true; setSync('busy');
   try {
+    if (first) await checkAccount();
     if (!M.folderId) M.folderId = await folder(FOLDER);
     if (!M.photoFolderId) M.photoFolderId = await folder('写真', M.folderId);
     saveMeta();
     for (const id of M.trash.splice(0)) { try { await api('files/' + id, { method: 'DELETE' }); } catch (e) { } }
+    const left = new Set(M.reupLeft || []);   // アカウントを変えたとき、新しいドライブに入れ直す写真
     for (const p of photoIds(S)) {
-      if (S.photoMap[p]) continue;
+      if (S.photoMap[p] && !left.has(p)) continue;
       const u = await phLocal(p); if (!u) continue;
       S.photoMap[p] = await upload({ name: `${today()}_${p}.jpg`, parents: [M.photoFolderId] }, d2b(u));
+      if (left.delete(p)) { M.reupLeft = [...left]; saveMeta(); }
     }
+    if (M.reupLeft && M.reupLeft.length) { M.reupLeft = [...left].filter(p => photoIds(S).includes(p)); saveMeta(); }
+    let found = [];
     if (!M.dataId) M.dataId = await findFile(DATA_FILE, M.folderId);
     if (M.dataId) {
-      try { const remote = await (await api('files/' + M.dataId + '?alt=media')).json(); if (remote) mergeIn(remote); }
+      try { const remote = await (await api('files/' + M.dataId + '?alt=media')).json(); if (remote) { const rm = migrate(remote); if (rm) found = detect(S, rm, await kvGet('syncBase')); mergeIn(remote); } }
       catch (e) { if (e.message === '404') M.dataId = null; else throw e; }
     }
+    const cf = settle(found); const nb = baseOf(S);
     M.dataId = await upload(M.dataId ? {} : { name: DATA_FILE, parents: [M.folderId], description: 'みちしるべ のデータ' }, new Blob([JSON.stringify(S)], { type: 'application/json' }), M.dataId);
+    await kvSet('syncBase', nb);
     M.lastSync = Date.now(); M.dirty = false; saveMeta();
+    await addConflicts(cf);
     await persist({ noSync: true });
+    if (cf.length) setTimeout(() => ui.toast(`ほかの端末と食いちがった変更が${cf.length}件ありました。「データ管理・設定」で見比べられます`), 400);
     setSync('ok');
     if (first) ui.toast('Googleドライブと同期しました');
     try { await saveGen(); } catch (e) { }
+    if (afterSync) try { await afterSync(); } catch (e) { console.warn('afterSync', e); }
   } catch (e) {
     console.warn('sync', e);
     setSync(e.message === 'auth' ? 'need' : 'err');
@@ -130,6 +142,24 @@ export async function sync(first) {
     syncing = false;
     if (again) { again = false; setTimeout(() => sync(), 300); }
   }
+}
+
+/* つないでいるGoogleアカウントを確かめる。前と違うアカウントなら、新しいドライブに一から入れ直す */
+async function checkAccount() {
+  let email = '';
+  try { const j = await (await api('about?fields=user(emailAddress)')).json(); email = (j.user || {}).emailAddress || ''; } catch (e) { if (e.message === 'auth') throw e; }
+  if (!email) return;
+  if (M.acct && M.acct !== email) {
+    Object.assign(M, { folderId: null, photoFolderId: null, dataId: null, genFolderId: null, genAt: 0, trash: [], reupLeft: photoIds(S) });
+    await kvSet('syncBase', null);
+  }
+  M.acct = email; saveMeta();
+}
+/* 切りかえの前に、ドライブにしかない写真をこの端末に集める（戻り値：集められなかった枚数） */
+export async function pullAllPhotos() {
+  let miss = 0;
+  for (const p of photoIds(S)) if (!(await phLocal(p)) && !(await phGet(p))) miss++;
+  return miss;
 }
 
 /* ===== バックアップ ===== */
@@ -182,3 +212,6 @@ export async function importMerge(obj) {
   mergeIn(r.data); await persist();
   return r;
 }
+
+/* ===== ほかの機能（パートナー共有・My100連携）から使うドライブの道具 ===== */
+export const drv = { api, findFile, folder, upload, ensureFolder: async () => { if (!M.folderId) M.folderId = await folder(FOLDER); return M.folderId; } };
