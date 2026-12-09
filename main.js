@@ -5,7 +5,7 @@ import { S, M, load, persist, saveMeta, onChange, list, get, remove, restore, se
 import { initDrive, onSync, setUI, connect, sync, unlink, hasTok, syncState, snapshot, backupNow, genFiles, readGen, restoreFrom, importMerge, getPreRestore, savePreRestore } from './drive.js';
 import { toast, ask, openSheet, closeSheet, sheetOpen, hydrate, ico, MARK } from './ui.js';
 import { savePhotos, savePhoto } from './photos.js';
-import { sideNav, bottomNav, NAV } from './nav.js';
+import { sideNav, bottomNav, NAV, GROUPS, groupOf } from './nav.js';
 import { vHome } from './home.js';
 import { vIdeal, openForm, saveForm, reopenAs, LABEL } from './ideal.js';
 import { vSettings, SYNC_TEXT, SYNC_SHORT, VERSION } from './settings.js';
@@ -35,7 +35,17 @@ window.MICHI_VERSION = VERSION;
 const route = () => { const h = (location.hash || '#home').slice(1).split('/'); return { page: h[0] || 'home', sub: h[1] || '', third: decodeURIComponent(h[2] || '') }; };
 const hasAny = () => ['visions', 'lifestyle', 'spaces', 'wishes', 'clips', 'goals', 'current', 'muses', 'scenarios', 'lifelog'].some(k => list(k).length) || S.profile.statement;
 
+/* 「計画」「ふりかえり」の画面では、まとめたタブに入れかえる */
+function groupTabs(html, grp, active) {
+  const nav = `<nav class="tabs" aria-label="${grp === 'plan' ? '計画' : 'ふりかえり'}の中の切り替え">${GROUPS[grp].map(([h, n]) => `<a href="${h}" class="tab ${h === active ? 'on' : ''}" ${h === active ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+  html = html.replace(/<div class="kick">[^<]*<\/div>/, `<div class="kick">${grp === 'plan' ? 'Plan' : 'Review'}</div>`).replace(/<h1>[^<]*<\/h1>/, `<h1>${grp === 'plan' ? '計画' : 'ふりかえり'}</h1>`);
+  const i = html.indexOf('<nav class="tabs"');
+  if (i >= 0) { const j = html.indexOf('</nav>', i) + 6; return html.slice(0, i) + nav + html.slice(j); }
+  const k = html.indexOf('</header>');
+  return k >= 0 ? html.slice(0, k + 9) + nav + html.slice(k + 9) : nav + html;
+}
 function render() {
+  document.documentElement.dataset.theme = 'dream';   // 0.13.1 から色は「ゆめ」だけ（ロゴの色に合わせるため）
   const r = route();
   const welcome = !M.onboarded && !hasAny();
   document.body.classList.toggle('is-welcome', welcome);
@@ -58,6 +68,8 @@ function render() {
   else if (page === 'partner') html = vPartner(r.sub);
   else if (page === 'more') html = vMore();
   else html = vSoon(page);
+  const grp = !welcome && groupOf(page);
+  if (grp) html = groupTabs(html, grp, page === 'money' ? '#money' : `#${page}/${r.sub || { plan: 'timeline', log: 'entries', analysis: 'now' }[page]}`);
   $('#main').innerHTML = html;
   paintSync();
   hydrate($('#main'));
@@ -91,6 +103,7 @@ const ACT = {
   },
   exportCsv: () => { const k = ($('#csvKey') || {}).value; const c = k && csvOf(k); if (!c) return; download(new Blob([c.text], { type: 'text/csv;charset=utf-8' }), c.name); toast('CSVを書き出しました'); },
   print: () => window.print(),
+  goalDone: b => { const g = get('goals', b.dataset.id); if (!g) return; const prev = g.status, pp = g.progress; update('goals', g.id, { status: 'done', progress: 100 }); toast(`「${g.title}」を達成にしました`, () => update('goals', g.id, { status: prev, progress: pp })); },
   talkNew: b => openTalk(null, { topic: b.dataset.topic, key: b.dataset.key }),
   talkGoal: b => { const g = talkToGoal(b.dataset.id); closeSheet(); if (g) toast('ふたりの計画に目標を足しました（パートナーと共有になっています）'); },
   pSeen: () => { if (S.partner) { S.partner.changed = []; S.partner.removed = 0; S.partner.u = Date.now(); persist(); } },
@@ -239,6 +252,7 @@ document.addEventListener('change', async e => {
   if (t.matches('form[data-form=clips] input[name=type]')) { reopenAs(t.form, t.value); return; }
   if (t.matches('form[data-form=goals] input[name=whenType]')) { reopenGoal(t.form); return; }
   if (t.matches('[data-gapnext]')) { setGap(t.dataset.vid, t.dataset.aspect, { next: t.value.trim() }); toast('次の一歩を保存しました'); return; }
+  if (t.matches('[data-theme-pick]')) { setProfile({ theme: t.value }); document.documentElement.dataset.theme = t.value; toast('色を変えました'); return; }
   if (t.matches('[data-sharetoggle]')) { update(t.dataset.sharetoggle, t.value, { share: t.checked ? 'partner' : 'private' }); return; }
   if (t.matches('[data-shareimport]') && t.files[0]) { let obj; try { obj = JSON.parse(await t.files[0].text()); } catch (err) { toast('ファイルが読めませんでした'); return; } const err = readShare(obj); t.value = ''; if (err) { toast(err); return; } location.hash = '#partner/compare'; toast(`${S.partner.name || 'パートナー'}さんの共有を読み込みました`); return; }
   if (t.matches('[data-m1file]') && t.files[0]) { let obj; try { obj = JSON.parse(await t.files[0].text()); } catch (err) { toast('ファイルが読めませんでした'); return; } const err = m1.readFile(obj); t.value = ''; if (err) { toast(err); return; } m1.autoLink(); render(); toast('My100のファイルを読みました'); return; }

@@ -49,10 +49,11 @@ function fVision(v = {}) {
   <div class="g2">${input('age', '何歳の自分？', v.age ?? '', { type: 'number', attrs: 'min="0" max="120" inputmode="numeric"', ph: '例：40', opt: true })}${input('when', '年齢のかわりの時期', v.when, { ph: '例：結婚後、子どもが巣立ったら', opt: true })}</div>
   ${input('title', 'タイトル', v.title, { ph: '例：好きな仕事で働く40歳', opt: true })}
   ${area('summary', 'ひとことで言うと', v.summary, { ph: '例：好きなものに囲まれて、穏やかに働いている', opt: true })}
+  <details class="more-f" ${v.id ? 'open' : ''}><summary>＋ もっと書く（見出しごとのくわしい内容・写真）</summary>
   <fieldset class="fld"><legend>くわしく（書けるところだけ）</legend>
   ${VISION_ASPECTS.map(([k, n]) => `<details class="asp" ${val(k) ? 'open' : ''}><summary>${esc(n)}${val(k) ? '<i aria-hidden="true"></i>' : ''}</summary><textarea name="asp_${k}" rows="2" aria-label="${esc(n)}">${esc(val(k))}</textarea></details>`).join('')}
   <p class="hint">${filled.length ? filled.length + '項目書いてあります。' : ''}項目は設定から増やせるようにする予定です。</p></fieldset>
-  ${photoField(v.photos)}${stateShare(MKD(v))}${histNote(v)}${actions(v, 'visions')}</form>`;
+  ${photoField(v.photos)}${stateShare(MKD(v))}</details>${histNote(v)}${actions(v, 'visions')}</form>`;
 }
 const MKD = r => ({ state: r.state || 'current', share: r.share || 'private' });
 

@@ -3,11 +3,11 @@ import { esc, curY, fmtFull } from './util.js';
 import { S, M, list } from './store.js';
 import { ico } from './ui.js';
 import { syncState, CLIENT_ID, FOLDER } from './drive.js';
-import { countAll } from './model.js';
+import { countAll, THEMES } from './model.js';
 import { vConflicts } from './conflicts.js';
 import { tables } from './export.js';
 
-export const VERSION = '0.9.0';
+export const VERSION = '0.13.1';
 export const SYNC_SHORT = { off: 'ドライブ未接続', need: 'ログインし直す', busy: '同期中…', ok: '同期済み', err: '同期エラー', wait: '未同期あり' };
 export const SYNC_TEXT = { off: 'Googleドライブにつないでいません', need: 'ログインし直すと同期できます', busy: '同期中…', ok: '同期済み', err: '同期できませんでした', wait: '未同期の変更があります' };
 
@@ -41,6 +41,9 @@ export function vSettings() {
     <li><b>Googleを使わずに移す</b><span>「まとめて書き出す（ZIP）」で作ったファイルを、新しい端末の「ファイルを読み込む」で読み込みます。</span></li></ul>
     ${M.linked ? `<div class="btnrow"><button type="button" class="btn" data-act="switchAcc">アカウントを切りかえ</button></div>` : ''}</section>`;
 
+  const look = `<section class="card set" aria-labelledby="s-look"><h2 id="s-look">${ico('ideal')}色</h2>
+    <p class="note">ボタンや光の色を選べます。どの端末でも同じ色になります。</p>
+    <div class="themes" role="radiogroup" aria-label="色">${Object.entries(THEMES).map(([k, [n, c]]) => `<label><input type="radio" name="theme" value="${k}" data-theme-pick ${(S.profile.theme || 'dream') === k ? 'checked' : ''}><i style="background:${c}"></i>${n}</label>`).join('')}</div></section>`;
   const p = S.profile;
   const years = []; for (let y = curY() - 10; y >= curY() - 90; y--) years.push(y);
   const prof = `<section class="card set" aria-labelledby="s-prof"><h2 id="s-prof">${ico('partner')}あなたについて</h2>

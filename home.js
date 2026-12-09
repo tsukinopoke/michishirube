@@ -17,77 +17,71 @@ const head = (kick, h, href, more = 'すべて見る') => `<div class="c-head"><
 
 export function vHome() {
   const a = ageNow(); const vs = list('visions'); const clips = list('clips');
-  const next = vs.filter(v => v.age != null && a != null && v.age > a).sort((x, y) => x.age - y.age)[0];
-  const heroTxt = a != null
-    ? `<div class="hero-age"><span class="num-d">${a}</span><small>歳</small></div><div class="hero-sub">${next ? `${next.age}歳の自分まで あと${next.age - a}年` : '次の年齢の理想像を描いてみる'}<br><span>${curY()}年</span></div>`
-    : `<div class="hero-sub big">${curY()}年</div><a class="btn sm glassy" href="#settings">生まれた年を入れると、年齢と年表が出ます</a>`;
-  const hero = `<section class="hero" aria-label="いまの自分">${S.profile.heroPhoto ? phImg(S.profile.heroPhoto, '', 'hero-img') : HERO}<div class="hero-fade"></div><div class="hero-in"><div class="kick">Now</div><div class="hero-row">${heroTxt}</div></div><button type="button" class="btn sm glassy hero-btn" data-act="heroPhoto">${ico('photo')}写真を変える</button></section>`;
-
-  /* 理想の人生 */
-  const board = (S.boards[0] || { items: [] }).items.map(id => get('clips', id)).filter(c => c && c.photos[0]);
-  const pols = board.slice(0, 4);
-  const fallback = ['window', 'dawn', 'mountain', 'desk'];
-  const polHTML = [0, 1, 2, 3].map(i => `<div class="pol pol${i}">${pols[i] ? phImg(pols[i].photos[0], '') : scene(fallback[i])}</div>`).join('');
+  const by = S.profile.birthYear, bm = S.profile.birthMonth || 1;
   const st = S.profile.statement;
-  const vals = list('lifestyle').filter(x => x.kind === 'value').slice(0, 4);
-  const ideal = `<section class="card c-ideal" aria-labelledby="h-ideal"><div class="c-ideal-txt">${head('Ideal life', '<span id="h-ideal">理想の人生</span>')}
-    ${st ? `<p class="statement">${esc(st)}</p>` : `<p class="statement empty-st">どんな人生にしたい？ ひとことで書いておくと、ここに出ます。</p>`}
-    ${vals.length ? `<div class="chips">${vals.map(v => `<span class="chip">${esc(v.title)}</span>`).join('')}</div>` : ''}
-    <div class="btnrow"><button type="button" class="btn line" data-act="editStatement">${ico('edit')}${st ? 'ひとことを直す' : 'ひとことを書く'}</button><a class="btn ghost" href="#ideal/visions">理想を描く →</a></div></div>
-    <div class="pols" role="img" aria-label="イメージボードの写真">${polHTML}</div></section>`;
+  const vAge = vs.filter(v => v.age != null && v.state !== 'past').sort((x, y) => x.age - y.age);
+  const next = a != null ? vAge.find(v => v.age > a) : null;
 
-  /* 目標の進捗 */
+  /* いちばん上：空の背景（自分の写真にもできる）と「未来まで あと何日」 */
+  let count = '';
+  if (next && by) {
+    const d = new Date(by + next.age, bm - 1, 1); const days = Math.max(0, Math.ceil((d - new Date()) / 864e5));
+    count = `<div><div class="k">${ico('ideal')}${esc(title(next))}まで</div><div class="d-days">あと<b>${days.toLocaleString('ja-JP')}</b>日<small>（${d.getFullYear()}年${d.getMonth() + 1}月ごろ・${next.age}歳）</small></div></div>`;
+  } else if (a != null) count = `<div><div class="k">${ico('ideal')}いまの自分</div><div class="d-days"><b>${a}</b>歳<small>${curY()}年</small></div></div>`;
+  else count = `<div><div class="k">${ico('ideal')}${curY()}年</div><a class="h-link" href="#settings">生まれた年を入れると、未来までの日数が出ます →</a></div>`;
+  const sparks = [[12, 18], [30, 10], [46, 26], [64, 8], [88, 20], [94, 52], [72, 40]].map(([x, y], i) => i % 3 === 0 ? `<b style="left:${x}%;top:${y}%">✦</b>` : `<i style="left:${x}%;top:${y}%"></i>`).join('');
+  const hero = `<section class="d-hero" aria-label="いまの自分"><div class="d-bg">${S.profile.heroPhoto ? phImg(S.profile.heroPhoto, '') : `<div class="d-sky">${sparks}</div>`}</div>
+    <button type="button" class="d-photo" data-act="heroPhoto">${ico('photo')}${S.profile.heroPhoto ? '背景を変える' : '背景に写真を置く'}</button>
+    <div class="d-count">${count}<div class="d-st">${st ? `“${esc(st)}”` : '<span class="muted">どんな人生にしたい？ ひとことで書いておけます。</span>'}<button type="button" class="h-link" data-act="editStatement">${ico('edit')}${st ? '直す' : '書く'}</button></div></div></section>`;
+
+  /* 人生タイムライン：いま → 年齢別の理想像 */
+  const pts = [];
+  if (a != null) pts.push({ age: a, now: true, t: '現在', ph: S.profile.heroPhoto, k: 'dawn' });
+  const kinds = ['window', 'desk', 'house', 'sea', 'mountain', 'aurora', 'sprout'];
+  vAge.forEach((v, i) => { if (a == null || v.age > a) pts.push({ age: v.age, t: v.title || v.summary || '', ph: v.photos[0], v, k: kinds[i % kinds.length] }); });
+  const some = vs.filter(v => v.age == null && v.state !== 'past');
+  if (some.length) pts.push({ some: true, t: some[0].title || 'いつかの自分', ph: some[0].photos[0], v: some[0], k: 'aurora' });
+  const tl = `<section class="card d-tl" aria-labelledby="h-tl"><div class="h-row"><h2 id="h-tl">${ico('plan')}人生タイムライン</h2><a class="h-more" href="#plan/timeline">すべて見る →</a></div>
+    ${pts.length > 1 || (pts.length && !pts[0].now) ? `<div class="d-tlw tlm"><div class="d-tlr">${pts.map(p => `<a class="d-tp ${p.now ? 'now' : ''}" href="${p.v ? '#ideal/visions' : '#plan/timeline'}"><span class="a">${p.some ? 'いつか' : `${p.age}<small>歳</small>`}</span><span class="t">${esc(p.t)}</span><span class="p">${p.ph ? phImg(p.ph, '') : scene(p.k)}</span><span class="y">${p.now ? '今' : p.some ? '' : (yearAtAge(by, p.age) || '')}</span></a>`).join('')}</div></div>`
+      : `<p class="muted small">30歳、40歳、60歳…と、なりたい自分を描くと、ここが年表になります。</p><button type="button" class="btn sm" data-act="new" data-col="visions">${ico('plus', 2)}理想像を描く</button>`}</section>`;
+
+  /* 次の一歩（チェックで達成） */
   const gl = list('goals').filter(g => g.status !== 'dropped');
-  const cnt = k => gl.filter(g => g.status === k).length;
-  const segs = [['done', '#4A7661'], ['doing', '#7E6C96'], ['todo', '#B7ACCE'], ['idea', '#CFC8D8'], ['hold', '#E4E2EA']];
-  const C = 289; let off = 0;
-  const arcs = gl.length ? segs.map(([k, col]) => { const n = cnt(k); if (!n) return ''; const len = C * n / gl.length; const el = `<circle cx="60" cy="60" r="46" fill="none" stroke="${col}" stroke-width="10" stroke-dasharray="${Math.max(0, len - 2).toFixed(1)} ${C}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 60 60)"/>`; off += len; return el; }).join('') : '';
-  const topG = [...gl].filter(g => g.status !== 'done').sort((x, y) => ({ doing: 0, todo: 1, idea: 2, hold: 3 }[x.status] - { doing: 0, todo: 1, idea: 2, hold: 3 }[y.status]) || (goalYear(x) ?? 99999) - (goalYear(y) ?? 99999)).slice(0, 4);
-  const goals = gl.length ? `<section class="card c-goals" aria-labelledby="h-goal">${head('Goals', '<span id="h-goal">目標の進捗</span>', '#plan/goals')}
-    <div class="ring-row"><div class="ring"><svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#ECE9F0" stroke-width="10"/>${arcs}</svg><div class="ring-c"><span class="num-m">${gl.length}</span><small>件の目標</small></div></div>
-    <ul class="legend">${segs.map(([k, col]) => `<li><i style="background:${col}"></i>${GOAL_ST[k]} ${cnt(k)}</li>`).join('')}</ul></div>
-    <ul class="glite">${topG.map(g => `<li><button type="button" data-act="edit" data-col="goals" data-id="${esc(g.id)}"><span class="gl-st s-${g.status}"></span><span class="gl-t">${esc(g.title)}</span><small>${esc(whenLabel(g))}</small></button></li>`).join('')}</ul></section>`
-    : `<section class="card c-goals" aria-labelledby="h-goal">${head('Goals', '<span id="h-goal">目標の進捗</span>')}
-    <div class="soon-box"><svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="#ECE9F0" stroke-width="10"/><circle cx="60" cy="60" r="46" fill="none" stroke="#CFC8D8" stroke-width="10" stroke-dasharray="4 8"/></svg>
-    <div><p>理想像を見ながら、そのためにやることを目標にします。時期が決まっていなくても大丈夫です。</p><button type="button" class="btn pri sm" data-act="new" data-col="goals">${ico('plus', 2)}目標をつくる</button></div></div></section>`;
+  const ord = { doing: 0, todo: 1, idea: 2, hold: 3 };
+  const topG = gl.filter(g => g.status !== 'done').sort((x, y) => (ord[x.status] - ord[y.status]) || (goalYear(x) ?? 9999) - (goalYear(y) ?? 9999)).slice(0, 5);
+  const todo = `<section class="card d-todo c-goals" aria-labelledby="h-goal"><div class="h-row"><h2 id="h-goal">${ico('check')}次の一歩</h2><a class="h-more" href="#plan/goals">すべて見る →</a></div>
+    ${topG.length ? `<ul class="d-list">${topG.map(g => `<li><button type="button" class="d-chk" data-act="goalDone" data-id="${esc(g.id)}" aria-label="「${esc(g.title)}」を達成にする"></button><button type="button" class="tx" data-act="edit" data-col="goals" data-id="${esc(g.id)}">${esc(g.title)}</button><small>${esc(whenLabel(g))}</small></li>`).join('')}</ul>`
+      : '<p class="muted small">理想に近づくためにやることを、目標にしておけます。</p>'}
+    <button type="button" class="btn pri sm" data-act="new" data-col="goals">${ico('plus', 2)}目標を追加</button></section>`;
 
-  /* 年表（理想像の年齢から作る） */
-  const tl = vs.filter(v => v.age != null).sort((x, y) => x.age - y.age);
-  const some = vs.filter(v => v.age == null);
-  const cols = [];
-  if (a != null && !tl.find(v => v.age === a)) cols.push({ now: true, age: a });
-  for (const v of tl) cols.push({ v, age: v.age });
-  cols.sort((x, y) => x.age - y.age);
-  const show = cols.slice(0, 6);
-  if (some.length) show.push({ v: some[0], some: true, more: some.length - 1 });
-  const by = S.profile.birthYear;
-  const tlHTML = show.length ? `<div class="tl" style="--n:${show.length + 1}"><div class="tl-line"></div>${show.map(c => {
-    const isNow = c.now || (a != null && c.age === a);
-    const img = c.v && c.v.photos[0] ? phImg(c.v.photos[0], '') : scene(c.some ? 'aurora' : ageScene(c.age));
-    const inner = `<div class="tl-th ${isNow ? 'now' : ''}">${img}</div>
-      <div class="tl-age">${c.some ? '<b>いつか</b>' : `<span class="num-m">${c.age}</span><small>歳</small>`}</div>
-      <div class="tl-y ${isNow ? 'is-now' : ''}">${c.some ? '時期未定' : `${yearAtAge(by, c.age) || ''}${isNow ? '・今' : ''}`}</div>
-      <div class="tl-t">${c.v ? esc(title(c.v)) : 'いまの自分'}${c.more ? `<br><span class="muted">ほか${c.more}件</span>` : ''}</div>`;
-    return c.v ? `<a class="tl-c" href="#ideal/visions" data-act="edit" data-col="visions" data-id="${esc(c.v.id)}">${inner}</a>` : `<div class="tl-c">${inner}</div>`;
-  }).join('')}<button type="button" class="tl-c" data-act="new" data-col="visions"><div class="tl-th add">${ico('plus', 1.5)}</div><div class="tl-age"><b>追加</b></div><div class="tl-y">理想像</div><div class="tl-t muted">何歳の自分を描く？</div></button></div>`
-    : `<div class="tl-empty">${scene('sprout', 'tl-empty-art')}<div><p>30歳、40歳、60歳…と、なりたい自分を描くと、ここが年表になります。</p><button type="button" class="btn pri" data-act="new" data-col="visions">${ico('plus', 2)}理想像を描く</button></div></div>`;
-  const timeline = `<section class="card c-tl" aria-labelledby="h-tl">${head('Timeline', '<span id="h-tl">人生の年表</span>', '#ideal/visions', '理想像をひらく')}${tlHTML}</section>`;
+  /* 人生のカテゴリー（相関図ふう） */
+  const cnt = {};
+  const bump = id => { if (id) cnt[id] = (cnt[id] || 0) + 1; };
+  gl.forEach(g => bump(g.cat)); list('lifestyle').forEach(x => (x.cats || []).forEach(bump)); list('muses').forEach(x => (x.cats || []).forEach(bump)); clips.forEach(x => (x.cats || []).forEach(bump));
+  let cats = list('cats').filter(c => !c.hidden).map(c => ({ c, n: cnt[c.id] || 0 })).sort((x, y) => y.n - x.n || x.c.order - y.c.order).slice(0, 5);
+  const pos = [[50, 12], [88, 36], [76, 84], [24, 84], [12, 36]];
+  const rad = `<section class="card d-cat" aria-labelledby="h-cat"><div class="h-row"><h2 id="h-cat">${ico('heart')}人生のカテゴリー</h2><a class="h-more" href="#ideal/life">くわしく →</a></div>
+    <div class="d-rad"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${cats.map((x, i) => `<line x1="50" y1="50" x2="${pos[i][0]}" y2="${pos[i][1]}" stroke="var(--pink)" stroke-width=".5" stroke-dasharray="1.5 1.5"/>`).join('')}</svg>
+    <div class="d-me">理想の<br>わたし</div>${cats.map((x, i) => `<a class="d-node" href="#ideal/life" style="left:${pos[i][0]}%;top:${pos[i][1]}%"><span>${esc(x.c.name)}<b>${x.n}</b></span></a>`).join('')}</div></section>`;
 
-  /* ギャップ・お金（後の段階）・イメージボード */
-  const gv = pickVision();
-  const grs = gv ? gapRows(gv).filter(r => r.ideal) : [];
-  const gap = `<section class="card c-mini" aria-labelledby="h-gap">${head('Gap', '<span id="h-gap">理想と現状のギャップ</span>', gv ? '#analysis/compare/' + encodeURIComponent(gv.id) : '', 'くらべる')}${grs.length
-    ? `<div class="small muted">${esc(gv.title || (gv.age != null ? gv.age + '歳の自分' : 'いつかの自分'))} と いま</div><ul class="gaplite">${grs.slice(0, 3).map(r => `<li><span class="muted">${esc(r.n)}</span><span>${esc(r.ideal.slice(0, 22))}</span><span class="gap-now">${r.now.length ? '← ' + esc(r.now[0].text.slice(0, 18)) : '← <em>いまをまだ書いていない</em>'}</span></li>`).join('')}</ul><a class="btn sm line" href="#analysis/compare/${encodeURIComponent(gv.id)}">理想とくらべる →</a>`
-    : `<div class="mini-empty">${scene('mountain', 'mini-art')}<p>理想像の「くわしく」と「いまの自分」を書くと、ちがいがここに並びます。</p><a class="btn sm line" href="#analysis/now">いまの自分を書く</a></div>`}</section>`;
-  const ms = moneySummary();
-  const wishes = list('wishes').filter(w => ['want', 'thinking'].includes(w.status));
-  const wsum = wishes.reduce((s, w) => s + (+w.price || 0), 0);
-  const money = `<section class="card c-mini" aria-labelledby="h-money">${head('Money', '<span id="h-money">必要な資金</span>', '#money', 'お金の計画')}${ms.target
-    ? `<div class="small muted">準備済み / 目標に必要な資金（${ms.sg.length}件）</div><div class="money"><small>¥</small><span class="num-m">${ms.saved.toLocaleString('ja-JP')}</span><span class="small muted">/ ${ms.target.toLocaleString('ja-JP')}</span></div><div class="bar"><i style="width:${ms.rate}%"></i></div><div class="mline"><span>毎月の必要積立</span><b>${yen2(ms.monthlySave)}</b></div>${ms.monthlyRun ? `<div class="mline"><span>毎月の継続費用</span><b>${yen2(ms.monthlyRun)}</b></div>` : ''}`
-    : wishes.length ? `<div class="small muted">欲しいもの・検討中（${wishes.length}件）の合計</div><div class="money"><small>¥</small><span class="num-m">${wsum.toLocaleString('ja-JP')}</span></div><p class="muted small">目標に費用を入れると、毎月の積立を計算します。</p>`
-    : `<div class="mini-empty">${scene('desk', 'mini-art')}<p>目標に費用を入れると、準備の進み具合と毎月の積立がここに出ます。</p></div>`}</section>`;
-  const bitems = (S.boards[0] || { items: [] }).items.map(id => get('clips', id)).filter(Boolean).slice(0, 5);
-  const mood = `<section class="card c-mini" aria-labelledby="h-mood">${head('Moodboard', '<span id="h-mood">イメージボード</span>', '#ideal/board')}<div class="mgrid">${bitems.map(c => `<a href="#ideal/board" class="mg">${c.photos[0] ? phImg(c.photos[0], c.title) : `<span class="mg-t">${esc((c.title || c.text || '').slice(0, 24))}</span>`}</a>`).join('')}<button type="button" class="mg add" data-act="new" data-col="clips" data-type="photo">${ico('plus', 1.5)}<span>追加</span></button></div></section>`;
+  /* イメージボード */
+  const bitems = [...(S.boards[0] || { items: [] }).items.map(id => get('clips', id)).filter(c => c && c.photos[0]).map(c => c.photos[0]), ...clips.filter(c => c.photos[0]).map(c => c.photos[0]), ...vs.filter(v => v.photos[0]).map(v => v.photos[0])];
+  const uniq = [...new Set(bitems)].slice(0, 5);
+  const fb = ['window', 'sea', 'aurora', 'house', 'dawn'];
+  const mood = `<section class="card d-board" aria-labelledby="h-mood"><div class="h-row"><h2 id="h-mood">${ico('photo')}イメージボード</h2><a class="h-more" href="#ideal/board">くわしく →</a></div>
+    <div class="d-mood mgrid">${[0, 1, 2, 3, 4].map(i => `<a href="#ideal/board" class="mg">${uniq[i] ? phImg(uniq[i], '') : scene(fb[i])}</a>`).join('')}</div>
+    ${uniq.length ? '' : '<p class="muted small" style="margin:8px 0 0">好きな写真を「保存したもの」に入れると、ここに並びます。</p>'}</section>`;
+
+  /* 人生の進捗 */
+  const prog = g => g.status === 'done' ? 100 : (+g.progress || 0);
+  const all = gl.length ? Math.round(gl.reduce((t, g) => t + prog(g), 0) / gl.length) : 0;
+  const byCat = list('cats').filter(c => !c.hidden).map(c => { const xs = gl.filter(g => g.cat === c.id); return { c, n: xs.length, p: xs.length ? Math.round(xs.reduce((t, g) => t + prog(g), 0) / xs.length) : 0 }; }).filter(x => x.n).sort((x, y) => y.n - x.n).slice(0, 5);
+  const ng = gl.filter(g => g.status !== 'done' && goalYear(g) != null).sort((x, y) => goalYear(x) - goalYear(y))[0];
+  const C = 2 * Math.PI * 46;
+  const pr = `<section class="card d-prog" aria-labelledby="h-pr"><div class="h-row"><h2 id="h-pr">${ico('analysis')}人生の進捗</h2><a class="h-more" href="#plan/goals">すべて見る →</a></div>
+    ${gl.length ? `<div class="d-pr"><div class="d-ring" role="img" aria-label="全体の進み具合 ${all}%"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="var(--mist)" stroke-width="9"/><circle cx="55" cy="55" r="46" fill="none" stroke="url(#dpg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * all / 100).toFixed(1)} ${C.toFixed(1)}"/><defs><linearGradient id="dpg"><stop offset="0" stop-color="var(--plum2)"/><stop offset="1" stop-color="var(--lgB)"/></linearGradient></defs></svg><div><b>${all}%</b><small>全体の進み具合</small></div></div>
+    <ul class="d-cats">${byCat.map(x => `<li><i></i>${esc(x.c.name)}<b>${x.p}%</b></li>`).join('') || '<li class="muted">目標にカテゴリーを入れると、ここに出ます</li>'}</ul></div>` : '<p class="muted small">目標をつくると、進み具合がここに出ます。</p>'}
+    ${ng ? `<a class="d-next" href="#plan/goals">${ico('check')}<span><small>次の目標</small>${esc(whenLabel(ng))}までに「${esc(ng.title)}」</span></a>` : ''}</section>`;
 
   /* 次に考えるとよいこと・最近の変更 */
   const tips = [];
@@ -108,15 +102,9 @@ export function vHome() {
   if (soon.length) tips.unshift(['warn', '期限が近い', `「${soon[0].title}」は${goalYear(soon[0])}年の目標です${soon[0].status === 'idea' ? '。まだ検討中のままです' : `。いま${soon[0].progress || 0}%`}。${soon.length > 1 ? `ほか${soon.length - 1}件` : ''}`, '#plan/timeline', '年表を見る']);
   const iss = relIssues();
   if (iss.length) tips.unshift(['warn', '他の目標への影響', iss[0].text + (iss.length > 1 ? `（ほか${iss.length - 1}件）` : ''), '#plan/map', '関連図を見る']);
-  const nextBox = `<section class="paper c-next" aria-labelledby="h-next"><h2 id="h-next">次に考えるとよいこと</h2>${tips.length ? `<div class="tips">${tips.slice(0, 3).map(([k, b, t, h, l]) => `<div class="tip"><span class="badge ${k}">${b}</span><p>${esc(t)}</p><a class="more" href="${h}">${l} →</a></div>`).join('')}</div>` : '<p class="muted">いまのところ、気になるところはありません。</p>'}</section>`;
-  const recent = [];
-  for (const col of ['visions', 'lifestyle', 'spaces', 'wishes', 'clips', 'goals', 'current']) for (const r of list(col)) recent.push({ col, r });
-  recent.sort((x, y) => (y.r.u || 0) - (x.r.u || 0));
-  const recentBox = `<section class="card c-recent" aria-labelledby="h-recent"><h2 id="h-recent">最近の変更・記録</h2>${recent.length ? `<ul>${recent.slice(0, 4).map(({ col, r }) => `<li><time>${fmtDay(r.u)}</time><span>${esc(LABEL[col])}「${esc((r.title || r.name || (col === 'visions' ? title(r) : '') || r.text || '').slice(0, 24) || '（名前なし）')}」を${r.hist && r.hist.length ? '更新' : '追加'}</span></li>`).join('')}</ul>` : '<p class="muted">まだ記録がありません。</p>'}</section>`;
+  const nextBox = tips.length ? `<section class="card c-next d-tips" aria-labelledby="h-next"><h2 id="h-next" class="sr">お知らせ</h2><ul class="h-tips">${tips.slice(0, 3).map(([k, b, t, h, l]) => `<li><span class="badge ${k}">${b}</span><p>${esc(t)}</p><a href="${h}">${esc(l)} →</a></li>`).join('')}</ul></section>` : '';
 
-  return `<div class="page home">${hero}
-  <div class="g-75">${ideal}${goals}</div>
-  ${timeline}
-  <div class="g-3">${gap}${money}${mood}</div>
-  <div class="g-75">${nextBox}${recentBox}</div></div>`;
+  return `<div class="page home dream">${hero}<div class="d-grid">${tl}${todo}${rad}${mood}${pr}</div>${nextBox}</div>`;
 }
+
+

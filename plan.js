@@ -71,8 +71,6 @@ function fGoal(g = {}) {
   const ageHint = b ? `（いま${y0 - b}歳）` : '';
   return `<form data-form="goals" data-id="${esc(g.id || '')}">${sheetHead(g.id ? '目標を直す' : '目標をつくる', '書けるところだけで大丈夫です。あとから足せます')}
   ${input('title', '目標', g.title, { ph: '例：英語で日常会話ができるようになる' })}
-  ${seg('status', '状態', GOAL_ST, g.status || 'todo')}
-  ${select('type', '目標の種類', GOAL_TYPES, g.type || 'once')}
   ${seg('whenType', 'いつごろ？', WHEN_TYPES, wt)}
   <div class="g2">
     ${wt === 'age' ? input('age', '何歳までに' + ageHint, g.age ?? '', { type: 'number', attrs: 'min="0" max="120" inputmode="numeric"', ph: '例：35' }) : ''}
@@ -80,11 +78,14 @@ function fGoal(g = {}) {
     ${wt === 'range' ? input('year', 'はじめ（年）', g.year ?? '', { type: 'number', attrs: 'inputmode="numeric"', ph: '例：' + (y0 + 4) }) + input('yearEnd', 'おわり（年）', g.yearEnd ?? '', { type: 'number', attrs: 'inputmode="numeric"', ph: '例：' + (y0 + 9) }) : ''}
     ${wt === 'event' ? input('event', 'どんな出来事のあと？', g.event, { ph: '例：結婚後、転職してから' }) : ''}
   </div>
+  <details class="more-f" ${g.id ? 'open' : ''}><summary>＋ もっと書く（状態・理想像・理由・お金など）</summary>
+  ${seg('status', '状態', GOAL_ST, g.status || 'todo')}
+  ${select('type', '目標の種類', GOAL_TYPES, g.type || 'once')}
   <div class="g2">${Object.keys(vs).length ? select('visionId', 'どの理想像のため？', vs, g.visionId, { none: '指定しない', opt: true }) : ''}${select('cat', '人生カテゴリー', cats, g.cat, { none: '指定しない', opt: true })}</div>
   ${relSection(g.id)}
   ${area('why', '目的・理由（なぜやりたい？）', g.why, { rows: 2, opt: true })}
   ${area('ideal', 'どうなったら「できた」？', g.ideal, { rows: 2, opt: true })}
-  <details class="more-f" ${g.cost || g.saved || g.skills || g.exp || g.unknowns || g.detail || g.notes ? 'open' : ''}><summary>くわしく（お金・必要なこと・未確定のこと）</summary>
+
   ${select('priority', '優先度', PRIORITY, g.priority || 'mid')}
   <fieldset class="fld moneyf"><legend>お金</legend>
   <div class="g2">${input('cost', '必要な費用（円）', g.cost || '', { attrs: 'inputmode="numeric"', ph: '例：300000', opt: true })}${select('costType', 'かかり方', COST_TYPES, g.costType || 'once')}</div>
@@ -98,8 +99,8 @@ function fGoal(g = {}) {
   ${area('unknowns', 'まだ決まっていないこと', g.unknowns, { rows: 2, opt: true, ph: '例：どの資格にするか、費用は会社が出すか' })}
   ${area('detail', 'くわしい内容', g.detail, { rows: 2, opt: true })}
   ${area('notes', 'メモ', g.notes, { rows: 2, opt: true })}
-  ${photoField(g.photos)}</details>
-  ${stateShare({ state: g.state || 'current', share: g.share || 'private' })}${histNote(g)}${actions(g, 'goals')}</form>`;
+  ${photoField(g.photos)}
+  ${stateShare({ state: g.state || 'current', share: g.share || 'private' })}</details>${histNote(g)}${actions(g, 'goals')}</form>`;
 }
 export function openGoal(id, preset) {
   const g = id ? get('goals', id) : null; if (id && !g) return;

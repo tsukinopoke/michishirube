@@ -52,6 +52,8 @@ export const SKILL_KINDS = { cert: '資格', knowledge: '専門知識', language
 export const SKILL_ST = { want: 'これから', doing: '取り組み中', done: '身についた', hold: '保留' };
 /* お金（要件 10-2） */
 export const COST_TYPES = { once: '一度だけ', saving: '将来のための積立', yearly: '毎年', monthly: '毎月', keep: '維持費（毎月）' };
+/* 0.12.0：見た目の色（profile.theme）。どの端末でも同じ色になるよう、データに入れて同期する */
+export const THEMES = { dream: ['ゆめ（ラベンダー）', '#C9C0EE'], sakura: ['さくら', '#EFC6D0'], sky: ['みずいろ', '#C3D8F1'], mint: ['ミント', '#BFE3D5'], peach: ['ピーチ', '#F6CDB8'], mono: ['モノトーン', '#D9D6D9'] };
 /* 第4段階：憧れの人物・対象（要件 4-4） */
 export const MUSE_KINDS = { real: '実在の人物', sns: 'SNSで見た人', fiction: '映画・ドラマ・本の登場人物', history: '歴史上の人物', street: '街で見かけた人', image: '写真・イラスト', place: '部屋・建物・場所', life: '暮らし方・ライフスタイル' };
 /* 記録・振り返り（要件 12-2） */

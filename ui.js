@@ -22,7 +22,7 @@ const P = {
   heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z', clock: 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 8v4l3 2', ext: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'
 };
 export const ico = (n, w = 1.5) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n] || ''}"/></svg>`;
-export const MARK = `<svg class="mark" viewBox="0 0 34 34" fill="none" aria-hidden="true"><circle cx="17" cy="17" r="15" stroke="#B89C68" stroke-width="1.2"/><path d="M17 3 19.5 14.5 31 17 19.5 19.5 17 31 14.5 19.5 3 17 14.5 14.5Z" stroke="#5A3F66" stroke-width="1.2"/><path d="M17 3v28M3 17h28" stroke="#B89C68" stroke-width=".6"/></svg>`;
+export const MARK = `<img class="mark" src="logo-mark.png" alt="" width="36" height="36">`;
 
 /* ===== トースト（下に出る短いお知らせ）===== */
 let tt = null;
@@ -45,7 +45,8 @@ let lastFocus = null;
 export function openSheet(html, label = '入力') {
   lastFocus = document.activeElement;
   const m = $('#sheetWrap'), box = $('#sheet');
-  box.innerHTML = html; box.setAttribute('aria-label', label); m.hidden = false; document.body.classList.add('noscroll');
+  box.innerHTML = html; box.setAttribute('aria-label', label); m.hidden = false;
+  if (window.__openMore) box.querySelectorAll('details.more-f').forEach(d => { d.open = true; });   // 自動テスト用 document.body.classList.add('noscroll');
   const f = box.querySelector('input:not([type=hidden]):not([type=file]),textarea,select'); if (f && matchMedia('(min-width:900px)').matches) f.focus();
   hydrate(box);
 }
@@ -66,18 +67,21 @@ export async function hydrate(root = document) {
 
 /* ===== 仮の風景画（写真が入るまでの代わり。画像素材 IMG-01〜11 に差し替える）===== */
 const SC = {
-  dawn: `<rect width="100" height="56" fill="#E3DBE0"/><circle cx="68" cy="50" r="6" fill="#FFF4E6"/><path d="M0 56C20 50 40 52 60 50S90 48 100 50V56Z" fill="#B8BACD"/><rect y="56" width="100" height="44" fill="#AEB8CC"/><rect x="60" y="60" width="16" height="1.5" fill="#FFF4E6"/>`,
-  window: `<rect width="100" height="100" fill="#ECEBF2"/><rect x="28" y="12" width="44" height="56" fill="#D3DBE8" stroke="#fff" stroke-width="2.5"/><path d="M50 12v56M28 40h44" stroke="#fff" stroke-width="1.5"/><rect x="8" y="76" width="84" height="5" fill="#C9C6D6"/><rect x="66" y="62" width="8" height="14" rx="2" fill="#fff"/>`,
-  mountain: `<rect width="100" height="100" fill="#E2E3EB"/><path d="M0 64 26 30 44 50 62 22 100 64Z" fill="#A6ABC1"/><path d="M40 64 62 22 80 42 100 30V64Z" fill="#C3C6D6"/><rect y="64" width="100" height="36" fill="#CCD3E0"/>`,
-  desk: `<rect width="100" height="100" fill="#EFEEF4"/><rect x="14" y="62" width="44" height="9" fill="#7E6C96"/><rect x="18" y="53" width="38" height="9" fill="#B9AFCB"/><rect x="12" y="71" width="50" height="9" fill="#C9C6D6"/><path d="M68 56h18v16a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z" fill="#fff"/>`,
-  aurora: `<rect width="100" height="100" fill="#3D4260"/><path d="M-4 52C16 34 40 46 56 28S82 14 104 10" stroke="#9FD3C2" stroke-width="10" fill="none" opacity=".55"/><path d="M-4 66C18 52 40 60 60 44S86 34 104 30" stroke="#B7ACCE" stroke-width="8" fill="none" opacity=".5"/><rect y="82" width="100" height="18" fill="#2B2F45"/>`,
-  sprout: `<rect width="100" height="100" fill="#EEF0F3"/><ellipse cx="50" cy="78" rx="28" ry="8" fill="#C9C6D6"/><path d="M50 76V46" stroke="#5F7C5F" stroke-width="3"/><ellipse cx="40" cy="48" rx="11" ry="6" fill="#8DA987" transform="rotate(-25 40 48)"/><ellipse cx="61" cy="41" rx="12" ry="7" fill="#8DA987" transform="rotate(25 61 41)"/>`,
-  house: `<rect width="100" height="100" fill="#E3E3EC"/><rect y="72" width="100" height="28" fill="#C9D0C3"/><path d="M28 72V50L50 32 72 50V72Z" fill="#fff"/><path d="M23 52 50 28 77 52" stroke="#8E7BA6" stroke-width="5" fill="none"/><rect x="45" y="56" width="10" height="16" fill="#B7BED0"/>`,
-  sea: `<rect width="100" height="60" fill="#E6DDDF"/><circle cx="64" cy="54" r="8" fill="#FFF4E6"/><rect y="60" width="100" height="40" fill="#A9B4C9"/><rect x="54" y="66" width="20" height="2" fill="#FFF4E6"/>`,
-  empty: `<rect width="100" height="100" fill="#F1EEF4"/><path d="M0 64H100" stroke="#CFC8D8" stroke-width="1.5"/>`
+  dawn: `<rect width="100" height="56" fill="#E3DBE0"/><circle cx="68" cy="50" r="6" fill="#FBEDF1"/><path d="M0 56C20 50 40 52 60 50S90 48 100 50V56Z" fill="#B5C1D3"/><rect y="56" width="100" height="44" fill="#AEB8CC"/><rect x="60" y="60" width="16" height="1.5" fill="#FBEDF1"/>`,
+  window: `<rect width="100" height="100" fill="#EBEEF3"/><rect x="28" y="12" width="44" height="56" fill="#D3DBE8" stroke="#fff" stroke-width="2.5"/><path d="M50 12v56M28 40h44" stroke="#fff" stroke-width="1.5"/><rect x="8" y="76" width="84" height="5" fill="#C8CFDB"/><rect x="66" y="62" width="8" height="14" rx="2" fill="#fff"/>`,
+  mountain: `<rect width="100" height="100" fill="#E2E3EB"/><path d="M0 64 26 30 44 50 62 22 100 64Z" fill="#A3B2C9"/><path d="M40 64 62 22 80 42 100 30V64Z" fill="#C3CAD7"/><rect y="64" width="100" height="36" fill="#CCD3E0"/>`,
+  desk: `<rect width="100" height="100" fill="#EFF1F5"/><rect x="14" y="62" width="44" height="9" fill="#5D76A6"/><rect x="18" y="53" width="38" height="9" fill="#B4C3DA"/><rect x="12" y="71" width="50" height="9" fill="#C8CFDB"/><path d="M68 56h18v16a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z" fill="#fff"/>`,
+  aurora: `<rect width="100" height="100" fill="#34405E"/><path d="M-4 52C16 34 40 46 56 28S82 14 104 10" stroke="#9FD3C2" stroke-width="10" fill="none" opacity=".55"/><path d="M-4 66C18 52 40 60 60 44S86 34 104 30" stroke="#BCCDE6" stroke-width="8" fill="none" opacity=".5"/><rect y="82" width="100" height="18" fill="#2B2F45"/>`,
+  sprout: `<rect width="100" height="100" fill="#EEF0F3"/><ellipse cx="50" cy="78" rx="28" ry="8" fill="#C8CFDB"/><path d="M50 76V46" stroke="#5F7C5F" stroke-width="3"/><ellipse cx="40" cy="48" rx="11" ry="6" fill="#8DA987" transform="rotate(-25 40 48)"/><ellipse cx="61" cy="41" rx="12" ry="7" fill="#8DA987" transform="rotate(25 61 41)"/>`,
+  house: `<rect width="100" height="100" fill="#E4E8EF"/><rect y="72" width="100" height="28" fill="#C9D0C3"/><path d="M28 72V50L50 32 72 50V72Z" fill="#fff"/><path d="M23 52 50 28 77 52" stroke="#6F8DBF" stroke-width="5" fill="none"/><rect x="45" y="56" width="10" height="16" fill="#B7BED0"/>`,
+  sea: `<rect width="100" height="60" fill="#E6DDDF"/><circle cx="64" cy="54" r="8" fill="#FBEDF1"/><rect y="60" width="100" height="40" fill="#A9B4C9"/><rect x="54" y="66" width="20" height="2" fill="#FBEDF1"/>`,
+  empty: `<rect width="100" height="100" fill="#EFF2F6"/><path d="M0 64H100" stroke="#CCD6E4" stroke-width="1.5"/>`
 };
 export const SCENES = Object.keys(SC);
-export const scene = (k, cls = '') => `<svg class="scene ${cls}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SC[k] || SC.empty}</svg>`;
+/* 0.10.1〜：風景の絵はやめて、うすいピンクと水色の光だけの絵にする（キーごとに光の位置を変える） */
+const GL = { dawn: [20, 25, 80, 70], window: [75, 20, 25, 80], mountain: [30, 70, 75, 30], desk: [80, 75, 20, 25], aurora: [50, 20, 50, 85], sprout: [25, 80, 80, 20], house: [70, 65, 30, 30], sea: [20, 60, 85, 45], empty: [35, 35, 70, 70] };
+export const scene = (k, cls = '') => { const [x1, y1, x2, y2] = GL[k] || GL.empty; const id = 'g' + Math.random().toString(36).slice(2, 7);
+  return `<svg class="scene ${cls}" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${id}a"><stop offset="0" style="stop-color:var(--lgA)" stop-opacity=".9"/><stop offset="1" style="stop-color:var(--lgA)" stop-opacity="0"/></radialGradient><radialGradient id="${id}b"><stop offset="0" style="stop-color:var(--lgB)" stop-opacity=".95"/><stop offset="1" style="stop-color:var(--lgB)" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" fill="#FBF8F9"/><circle cx="${x1}" cy="${y1}" r="55" fill="url(#${id}a)"/><circle cx="${x2}" cy="${y2}" r="60" fill="url(#${id}b)"/></svg>`; };
 /* 年齢ごとの丸い絵（写真がないとき）*/
 export const ageScene = age => age == null ? 'aurora' : age < 34 ? 'sprout' : age < 39 ? 'house' : age < 48 ? 'desk' : age < 58 ? 'mountain' : age < 75 ? 'sea' : 'empty';
-export const HERO = `<svg class="hero-art" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFC6DB"/><stop offset=".55" stop-color="#E6E2EA"/><stop offset=".7" stop-color="#ECE6EE"/></linearGradient><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8D5DF"/><stop offset="1" stop-color="#A3AEC4"/></linearGradient></defs><rect width="1200" height="300" fill="url(#hs)"/><circle cx="816" cy="206" r="14" fill="#FFF7EC"/><path d="M520 214C600 198 680 204 740 200C820 194 900 208 980 198C1060 190 1130 202 1200 196V214Z" fill="#B7B9CD"/><rect y="214" width="1200" height="86" fill="url(#hw)"/><g fill="#FFF4E4" opacity=".85"><rect x="790" y="218" width="52" height="2"/><rect x="798" y="226" width="36" height="2"/><rect x="806" y="235" width="22" height="2"/></g><path d="M900 300C950 240 1040 224 1200 216V300Z" fill="#8D93AC"/><path d="M1000 300C1050 264 1120 254 1200 250V300Z" fill="#767C97"/></svg>`;
+export const HERO = `<svg class="hero-art" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="hrA"><stop offset="0" stop-color="#F4CBD6" stop-opacity=".85"/><stop offset="1" stop-color="#F4CBD6" stop-opacity="0"/></radialGradient><radialGradient id="hrB"><stop offset="0" stop-color="#C6DAF1" stop-opacity=".9"/><stop offset="1" stop-color="#C6DAF1" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="300" fill="#FFFDFD"/><ellipse cx="180" cy="40" rx="520" ry="260" fill="url(#hrA)"/><ellipse cx="1040" cy="30" rx="560" ry="280" fill="url(#hrB)"/></svg>`;

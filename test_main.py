@@ -82,6 +82,7 @@ def check(name, cond, detail=''):
 async def newpage(b, w=1440, h=900, dr=None):
     dr = dr or drive
     ctx = await b.new_context(viewport={'width': w, 'height': h}, accept_downloads=True)
+    await ctx.add_init_script('window.__openMore = true')
     pg = await ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('dialog', lambda d: (errs.append('DIALOG ' + d.message), asyncio.ensure_future(d.dismiss())))
@@ -103,7 +104,7 @@ async def main():
         check('はじめての画面が出る', await pg.is_visible('.welcome'))
         await pg.select_option('#wBirth', '1995'); await pg.click('[data-act=start]'); await pg.wait_for_timeout(300)
         check('はじめたあとホーム', await pg.is_visible('.home') and (await S(pg))['profile']['birthYear'] == 1995)
-        check('PCは左メニュー9項目', await pg.locator('.side-nav a').count() == 9)
+        check('PCは左メニュー7項目', await pg.locator('.side-nav a').count() == 7)
         # 2 年齢別の理想像（写真つき）
         await pg.goto(URL + '#ideal/visions'); await pg.wait_for_timeout(200)
         await pg.click('[data-act=new][data-col=visions]')
@@ -163,8 +164,8 @@ async def main():
         await pg.goto(URL + '#home'); await pg.wait_for_timeout(300)
         await pg.click('[data-act=editStatement]'); await pg.fill('textarea[name=statement]', '好きな仕事を続けながら、旅と静かな暮らしを両立する。'); await submit(pg)
         txt = await pg.text_content('.home')
-        check('ホームに年表・ひとこと・ボード', '42' in await pg.text_content('.tl') and '旅と静かな暮らし' in txt and await pg.locator('.mgrid .mg').count() >= 3)
-        check('年齢と西暦（42歳＝2037年）', '2037' in await pg.text_content('.tl'))
+        check('ホームに年表・ひとこと', '42' in await pg.text_content('.tlm') and '旅と静かな暮らし' in txt)
+        check('年齢と西暦（42歳＝2037年）', '2037' in await pg.text_content('.tlm'))
         # 10 再読み込みしても残る
         await pg.reload(); await pg.wait_for_timeout(500)
         d = await S(pg); check('再読み込みしても残る（端末保存）', len(d['visions']) == 2 and len(d['clips']) == 3)
@@ -245,7 +246,7 @@ async def main():
         await submit(pg)
         G = (await S(pg))['goals']; check('理想像にひもづいた目標', any(g['visionId'] == v['id'] for g in G) and len(G) == 4)
         await pg.goto(URL + '#home'); await pg.wait_for_timeout(300)
-        check('ホームに目標の進み具合とギャップ', await pg.locator('.c-goals .glite li').count() >= 3 and 'シンプルで上質な服' in await pg.text_content('.home'))
+        check('ホームに次の一歩（目標）', await pg.locator('.c-goals .d-list li').count() >= 3)
         # 20 つながり・関連図・影響の確認（第2段階）
         G = (await S(pg))['goals']; eng = [g for g in G if g['title'].startswith('英語')][0]; mov = [g for g in G if g['title'] == '住み替え'][0]
         await pg.goto(URL + '#plan/goals'); await pg.wait_for_timeout(200)
@@ -533,6 +534,28 @@ async def main():
         files['m100d']['data'] = json.dumps({**md, 'v': 5}).encode()
         await pg.click('[data-act=m1Read]'); await pg.wait_for_timeout(800)
         check('My100の版がちがうときは読み書きしない', 'データの版' in await pg.text_content('.page'))
+        # 34 0.10.1 メニューのまとめ・入力のしかた
+        await pg.goto(URL + '#money'); await pg.wait_for_timeout(300)
+        check('お金は「計画」のタブの中', await pg.locator('.tabs a[href="#money"].on').count() == 1 and await pg.locator('.side-nav a.on').text_content() == '計画')
+        await pg.goto(URL + '#analysis/now'); await pg.wait_for_timeout(300)
+        check('現状分析は「ふりかえり」のタブの中', await pg.locator('.tabs a[href="#log/entries"]').count() == 1 and 'ふりかえり' in await pg.text_content('.phead h1'))
+        await pg.evaluate('window.__openMore = false')
+        await pg.goto(URL + '#plan/goals'); await pg.wait_for_timeout(200); await pg.click('[data-act=new][data-col=goals]'); await pg.wait_for_timeout(200)
+        check('はじめは名前といつごろだけ見える', await pg.is_visible('#sheet input[name=title]') and not await pg.is_visible('#sheet [name=why]'))
+        await pg.fill('#sheet input[name=title]', '名前だけの目標'); await submit(pg)
+        check('名前だけで目標を追加できる', any(g['title'] == '名前だけの目標' and g['status'] == 'todo' for g in (await S(pg))['goals']))
+        await pg.evaluate('window.__openMore = true')
+        # 35 色は「ゆめ」だけ
+        await pg.goto(URL + '#settings'); await pg.wait_for_timeout(200)
+        check('色は「ゆめ」で、選ぶ画面はない', await pg.evaluate('document.documentElement.dataset.theme') == 'dream' and await pg.locator('.themes').count() == 0)
+        # 36 ホームのチェックで達成
+        await pg.goto(URL + '#home'); await pg.wait_for_timeout(300)
+        t0 = await pg.text_content('.d-list li:first-child .tx')
+        await pg.click('.d-list li:first-child .d-chk'); await pg.wait_for_timeout(300)
+        gd = [g for g in (await S(pg))['goals'] if g['title'] == t0][0]
+        check('ホームのチェックで目標を達成にできる', gd['status'] == 'done' and await pg.text_content('#toastBtn') == '元に戻す')
+        await pg.click('#toastBtn'); await pg.wait_for_timeout(300)
+        check('元に戻せる', [g for g in (await S(pg))['goals'] if g['title'] == t0][0]['status'] != 'done')
         # 22 準備中の画面
         for k in ['more']:
             await pg.goto(URL + '#' + k); await pg.wait_for_timeout(120)

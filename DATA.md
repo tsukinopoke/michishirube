@@ -121,6 +121,9 @@ SNSの投稿やURLの中身は**自動では取り込みません**（サーバ�
 - `kind`：`done` できたこと / `place` 訪れた場所 / `exp` 経験したこと / `surprise` 想定外の出来事 / `interest` 新しい興味 / `changed` 考えが変わった / `next` これから変えたいこと / `closer` 理想に近づいた実感
 - 「変更の記録」の画面は新しいデータを持たず、各記録の `hist` と `state: past` を集めて表示する
 
+### 見た目の色
+- `profile.theme`：`sakura`（はじめ）/ `sky` / `mint` / `peach` / `mono`。ないときは sakura。0.12.0 から
+
 ### パートナー共有
 - `shareCfg`：`me`（自分のID。どの端末でも同じになるよう、合体のときは小さいほう）、`name`（相手の画面に出る呼び名）、`email`（ドライブで招待した相手）、`partnerFileId`（相手の共有ファイルのID）、`u`
 - `partner`：`{ id, name, at（相手が書き出した時刻）, catNames, items: { visions, lifestyle, muses, goals, wishes, spaces, costs }, changed（前回から変わったID）, removed, first, readAt, u }`。合体は `u` が新しいほう
